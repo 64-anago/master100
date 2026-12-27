@@ -61,10 +61,16 @@ export default function Map({ settings }) {
           {settings.verticalWriting ? (
             <div className="map-vertical-verse">
               <VerseText
-                text={`${kana ? open.kami_kana : open.kami_full} ${kana ? open.shimo_kana : open.shimo_full}`}
-                parts={[...verseParts(open, 'kami', kana), ...verseParts(open, 'shimo', kana)]}
+                text={kana ? open.kami_kana : open.kami_full}
+                parts={verseParts(open, 'kami', kana)}
                 vertical
                 className="map-vertical-text"
+              />
+              <VerseText
+                text={kana ? open.shimo_kana : open.shimo_full}
+                parts={verseParts(open, 'shimo', kana)}
+                vertical
+                className="map-vertical-text map-verse-shimo"
               />
             </div>
           ) : (

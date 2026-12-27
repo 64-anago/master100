@@ -113,11 +113,16 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--color-fuchi
 }
 .map-vertical-verse {
   display: flex;
+  /* 上の句を右、下の句を左に並べる */
+  flex-direction: row-reverse;
   justify-content: center;
   align-items: center;
+  gap: .75rem;
   height: 16rem;
   overflow: auto;
 }
+/* 下の句は、上の句より1.5字分下げる */
+.map-verse-shimo { position: relative; top: 1.5em; }
 .map-vertical-text {
   width: fit-content;
   text-align: start;
