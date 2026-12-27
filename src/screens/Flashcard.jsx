@@ -86,8 +86,8 @@ export default function Flashcard({ settings, ids, onFinish }) {
             <VerseText text={kana ? poem.kami_kana : poem.kami_full}
               parts={verseParts(poem, 'kami', kana)} vertical={settings.verticalWriting} />
             <VerseText text={kana ? poem.shimo_kana : poem.shimo_full}
-              parts={verseParts(poem, 'shimo', kana)} vertical={settings.verticalWriting} />
-            <VerseText text={poem.author} vertical={settings.verticalWriting} className="text-sm" />
+              parts={verseParts(poem, 'shimo', kana)} vertical={settings.verticalWriting} className="verse-shimo" />
+            <VerseText text={poem.author} vertical={settings.verticalWriting} className="card-author text-sm" />
           </span>
         </span>
       </button>

@@ -142,17 +142,29 @@ button:focus-visible, input:focus-visible { outline: 3px solid var(--color-fuchi
   text-align: center;
 }
 .card-back-vertical {
-  flex-direction: row;
-  align-items: center;
+  position: relative;
+  /* 先頭（見出し）を右端に置く。以降は左へ並ぶ */
+  flex-direction: row-reverse;
+  align-items: flex-start;
   justify-content: center;
   flex-wrap: nowrap;
-  gap: 1rem;
+  gap: 1.5rem;
+  padding-top: 2rem;
 }
 .card-back-vertical .verse-vertical {
   width: fit-content;
-  flex: 0 1 auto;
+  flex: 0 0 auto;
 }
 .card-back-vertical .card-head { margin: 0; }
+/* 下の句は、上の句より1.5字分下げる */
+.card-back-vertical .verse-shimo { margin-top: 1.5em; }
+/* 作者は裏面の左下 */
+.card-back-vertical .card-author {
+  position: absolute;
+  left: 1rem;
+  bottom: 1rem;
+  width: auto;
+}
 /* 青海波 */
 .wagara {
   --w: color-mix(in srgb, var(--color-tatami) 18%, transparent);
