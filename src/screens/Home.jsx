@@ -14,7 +14,7 @@ const SCREEN_DESCRIPTIONS = {
   settings: '表示設定、バックアップ、データの復元を行います',
 }
 
-export default function Home({ go, settings, onChange, onReview }) {
+export default function Home({ go, settings, onChange, onReview, menu }) {
   const kana = settings.script === 'kana'
   const [progress, setProgress] = useState(null) // Map<歌番号, UserProgress>
   const [name, setName] = useState('')
@@ -71,7 +71,10 @@ export default function Home({ go, settings, onChange, onReview }) {
 
   return (
     <>
-      <h1 className="text-3xl font-bold text-tatami">百人一首マスター</h1>
+      <div className="flex items-start justify-between gap-3">
+        <h1 className="whitespace-nowrap text-2xl font-bold text-tatami sm:text-3xl">百人一首マスター</h1>
+        {menu}
+      </div>
       {due.length > 0 && (
         <button className="mt-4 flex w-full items-center justify-between bg-fuchi px-4 py-3 text-washi" onClick={() => onReview(due)}>
           今日の復習を始める
@@ -79,8 +82,8 @@ export default function Home({ go, settings, onChange, onReview }) {
         </button>
       )}
       <nav className="my-6 grid grid-cols-2 gap-3">
-        {['flashcard', 'speed', 'oyamafuda', 'reading', 'map', 'settings'].map((k) => (
-          <div key={k} className="screen-tooltip-wrap">
+        {['flashcard', 'speed', 'oyamafuda', 'reading', 'map'].map((k) => (
+          <div key={k} className={`screen-tooltip-wrap ${k === 'map' ? 'col-span-2' : ''}`}>
             <button onClick={() => go(k)}
               aria-label={`${SCREENS[k]}: ${SCREEN_DESCRIPTIONS[k]}`}
               className="w-full border-4 border-tatami bg-card p-4 text-lg">

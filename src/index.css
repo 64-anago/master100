@@ -193,3 +193,25 @@ body { min-height: 100vh; }
 @keyframes pop { from { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.2); } }
 @keyframes shake { 25%, 75% { transform: translateX(-10px); } 50% { transform: translateX(10px); } }
 @media (prefers-reduced-motion: reduce) { .best, .shake { animation: none; } }
+
+/* 右上のメニュー */
+.menu { position: relative; }
+.menu-trigger {
+  border: 2px solid var(--color-tatami);
+  background-color: var(--color-card);
+  padding: .35rem .8rem;
+}
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + .35rem); z-index: 50;
+  min-width: 13rem; padding: .25rem;
+  border: 2px solid var(--color-tatami); background-color: var(--color-card);
+  box-shadow: 0 8px 24px rgb(0 0 0 / .18);
+}
+.menu-panel button {
+  display: flex; width: 100%; align-items: center; gap: .6rem;
+  padding: .6rem .75rem; text-align: left;
+}
+.menu-panel button:hover, .menu-panel button:focus-visible {
+  background-color: color-mix(in srgb, var(--color-tatami) 16%, transparent);
+}
+.menu-icon { width: 1.75rem; text-align: center; }

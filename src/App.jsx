@@ -7,6 +7,7 @@ import Oyama from './screens/Oyama.jsx'
 import Reading from './screens/Reading.jsx'
 import Map from './screens/Map.jsx'
 import Settings from './screens/Settings.jsx'
+import Menu from './components/Menu.jsx'
 import { loadSettings, saveSettings } from './lib/storage.js'
 import { SCREENS } from './screens/list.js'
 
@@ -43,7 +44,8 @@ export default function App() {
   const finish = (r) => { setSession(r); go('result') }
 
   let body
-  if (screen === 'home') body = <Home go={go} settings={settings} onChange={changeSettings} onReview={(ids) => { setReview(ids); go('flashcard') }} />
+  if (screen === 'home') body = <Home go={go} settings={settings} onChange={changeSettings} onReview={(ids) => { setReview(ids); go('flashcard') }}
+      menu={<Menu settings={settings} onChange={changeSettings} go={go} />} />
   else if (screen === 'settings') body = <Settings settings={settings} onChange={changeSettings} onImported={() => setSettings(loadSettings())} />
   else if (screen === 'result') body = <Result session={session} kana={settings.script === 'kana'} onReview={() => { setReview(session.mistakes); go('flashcard') }} />
   else if (screen === 'flashcard') body = <Flashcard settings={settings} ids={review} onFinish={finish} />
@@ -54,19 +56,13 @@ export default function App() {
 
   return (
     <main className="mx-auto max-w-2xl px-4 py-6">
-      <button className="float-right underline" onClick={() => changeSettings({ theme: settings.theme === 'dark' ? 'light' : 'dark' })}>
-        {settings.theme === 'dark' ? 'ライトにする' : 'ダークにする'}
-      </button>
-      <label className="float-right mr-4 flex cursor-pointer items-center gap-1">
-        <input type="checkbox" checked={settings.verticalWriting}
-          onChange={(e) => changeSettings({ verticalWriting: e.target.checked })} />
-        縦書き
-      </label>
-      <button className="float-right mr-4 underline" onClick={() => changeSettings({ script: settings.script === 'kana' ? 'kanji' : 'kana' })}>
-        {settings.script === 'kana' ? '漢字で表示' : 'ひらがなで表示'}
-      </button>
       {screen !== 'home' && (
-        <button className="mb-4 underline" onClick={() => go('home')}>ホームへ戻る</button>
+        <header className="mb-4 flex items-center justify-between gap-3">
+          <button className="underline" onClick={() => go('home')}>
+            <span aria-hidden="true">🏠</span> ホームに戻る
+          </button>
+          <Menu settings={settings} onChange={changeSettings} go={go} />
+        </header>
       )}
       {body}
     </main>

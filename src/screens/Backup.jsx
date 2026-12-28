@@ -38,7 +38,7 @@ export default function Backup({ onImported }) {
   }
 
   return (
-    <section className="mt-6 space-y-3">
+    <section id="backup" className="mt-6 space-y-3">
       <h2 className="text-xl">バックアップ</h2>
       <div className="flex gap-2">
         <button className={button} onClick={save}>ファイルに保存</button>
