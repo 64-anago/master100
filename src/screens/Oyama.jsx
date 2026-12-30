@@ -26,7 +26,7 @@ const Marked = ({ text, at, parts, vertical }) => {
 }
 
 export default function Oyama({ settings, onFinish }) {
-  const [deck] = useState(() => confusingDeck(selectedPoems(settings)).map((poem) => ({ poem, choices: confusingChoices(poem) })))
+  const [deck] = useState(() => confusingDeck(selectedPoems(settings)).map((poem) => ({ poem, choices: confusingChoices(poem, settings) })))
   const [index, setIndex] = useState(0)
   const [shown, setShown] = useState(1)
   const [picked, setPicked] = useState(null)

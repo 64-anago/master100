@@ -25,6 +25,8 @@ export default function Menu({ settings, onChange, go }) {
       run: () => onChange({ theme: dark ? 'light' : 'dark' }) },
     { icon: '縦', label: '縦書き', checked: settings.verticalWriting, keepOpen: true,
       run: () => onChange({ verticalWriting: !settings.verticalWriting }) },
+    { icon: '🎲', label: '選択肢を100首から出す', checked: settings.wideChoices, keepOpen: true,
+      run: () => onChange({ wideChoices: !settings.wideChoices }) },
     { icon: 'あ', label: kana ? '漢字で表示' : 'ひらがなで表示',
       run: () => onChange({ script: kana ? 'kanji' : 'kana' }) },
     { icon: '⚙️', label: '設定・バックアップ', run: () => go('settings') },

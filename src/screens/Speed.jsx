@@ -1,17 +1,17 @@
 import { useEffect, useRef, useState } from 'react'
 import { poems } from '../data/poems.js'
 import { getProgress, recordAnswer, recordTime } from '../lib/storage.js'
-import { shimoHead, shuffle } from '../lib/quiz.js'
+import { distractorPool, shimoHead, shuffle } from '../lib/quiz.js'
 import VerseText from '../components/VerseText.jsx'
 
 const POOL = poems.filter((p) => p.group.includes('むすめふさほせ'))
-const makeDeck = () => shuffle(POOL).map((p) => ({
+const makeDeck = (settings) => shuffle(POOL).map((p) => ({
   poem: p,
-  choices: shuffle([p, ...shuffle(POOL.filter((q) => q !== p)).slice(0, 3)]),
+  choices: shuffle([p, ...shuffle(distractorPool(settings, [p], 3)).slice(0, 3)]),
 }))
 
 export default function Speed({ settings, onFinish }) {
-  const [deck] = useState(makeDeck)
+  const [deck] = useState(() => makeDeck(settings))
   const [index, setIndex] = useState(0)
   const [count, setCount] = useState(3)
   const [result, setResult] = useState(null) // { picked, ms, best }

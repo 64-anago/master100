@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import yomi from '../data/yomi.json'
-import { poems } from '../data/poems.js'
 import { recordAnswer } from '../lib/storage.js'
-import { selectedPoems, shimo, shuffle, verseParts } from '../lib/quiz.js'
+import { distractorPool, selectedPoems, shimo, shuffle, verseParts } from '../lib/quiz.js'
 import VerseText from '../components/VerseText.jsx'
 
 const REPEAT_GAP_MS = 1500
@@ -22,10 +21,7 @@ export default function Reading({ settings, onChange, onFinish }) {
     const selected = selectedPoems(settings)
     return shuffle(selected).map((poem) => {
       // 取り札は選択中の歌を優先し、足りなければ他の歌で9枚にする
-      const others = [
-        ...shuffle(selected.filter((q) => q !== poem)),
-        ...shuffle(poems.filter((q) => !selected.includes(q))),
-      ].slice(0, 8)
+      const others = shuffle(distractorPool(settings, [poem], 8)).slice(0, 8)
       return { poem, board: shuffle([poem, ...others]) }
     })
   })

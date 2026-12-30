@@ -32,7 +32,17 @@ export const verseParts = (poem, part, kana) => {
 const same = (a, b, n) => sound(a.kami_kana).slice(0, n) === sound(b.kami_kana).slice(0, n)
 
 /** 頭の文字が共通する歌（自分は除く） */
-export const rivals = (p, n) => poems.filter((q) => q.id !== p.id && same(p, q, n))
+export const rivals = (p, n, pool = poems) => pool.filter((q) => q.id !== p.id && same(p, q, n))
+
+/**
+ * 選択肢に使う歌。「選択肢を100首から出す」がオンなら全部、
+ * オフなら選択中の歌。選択中の歌が足りないときは全部から選ぶ
+ */
+export const distractorPool = (settings, exclude, need) => {
+  const pick = (list) => list.filter((q) => !exclude.includes(q))
+  const narrow = pick(selectedPoems(settings))
+  return settings.wideChoices || narrow.length < need ? pick(poems) : narrow
+}
 
 /** 大山札特訓の出題。紛らわしい歌が4首未満なら関連する歌を補う */
 export function confusingDeck(selected) {
@@ -45,11 +55,16 @@ export function confusingDeck(selected) {
   return shuffle(deck)
 }
 
-/** 選択肢: 正解 + 2文字共通 + 1文字共通（最大6枚） */
-export function confusingChoices(p) {
-  const two = shuffle(rivals(p, 2))
-  const one = shuffle(rivals(p, 1).filter((q) => !two.includes(q)))
-  return shuffle([p, ...[...two, ...one].slice(0, 5)])
+/** 選択肢: 正解 + 2文字共通 + 1文字共通（最大6枚）。候補が足りなければ100首から補う */
+export function confusingChoices(p, settings) {
+  const build = (pool) => {
+    const two = shuffle(rivals(p, 2, pool))
+    const one = shuffle(rivals(p, 1, pool).filter((q) => !two.includes(q)))
+    return [...two, ...one]
+  }
+  let picks = build(distractorPool(settings, [p], 5))
+  if (picks.length < 5) picks = build(poems)
+  return shuffle([p, ...picks.slice(0, 5)])
 }
 
 /** 2首の読みが分かれる文字の位置 */
