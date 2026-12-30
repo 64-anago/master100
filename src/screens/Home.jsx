@@ -82,8 +82,8 @@ export default function Home({ go, settings, onChange, onReview, menu }) {
         </button>
       )}
       <nav className="my-6 grid grid-cols-2 gap-3">
-        {['flashcard', 'speed', 'oyamafuda', 'reading', 'map'].map((k) => (
-          <div key={k} className={`screen-tooltip-wrap ${k === 'map' ? 'col-span-2' : ''}`}>
+        {['flashcard', 'speed', 'oyamafuda', 'reading', 'map'].map((k, i) => (
+          <div key={k} className={`screen-tooltip-wrap ${k === 'map' ? 'col-span-2' : i % 2 ? 'tip-end' : 'tip-start'}`}>
             <button onClick={() => go(k)}
               aria-label={`${SCREENS[k]}: ${SCREEN_DESCRIPTIONS[k]}`}
               className="w-full border-4 border-tatami bg-card p-4 text-lg">

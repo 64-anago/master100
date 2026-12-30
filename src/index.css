@@ -215,3 +215,9 @@ body { min-height: 100vh; }
   background-color: color-mix(in srgb, var(--color-tatami) 16%, transparent);
 }
 .menu-icon { width: 1.75rem; text-align: center; }
+
+/* 吹き出しは画面の端から外れないよう、左列は左端、右列は右端に揃える */
+.screen-tooltip-wrap.tip-start .screen-tooltip { left: 0; transform: none; }
+.screen-tooltip-wrap.tip-start .screen-tooltip::after { left: 1.5rem; transform: none; }
+.screen-tooltip-wrap.tip-end .screen-tooltip { left: auto; right: 0; transform: none; }
+.screen-tooltip-wrap.tip-end .screen-tooltip::after { left: auto; right: 1.5rem; transform: none; }
