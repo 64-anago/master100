@@ -16,7 +16,7 @@ import { openDB } from 'idb'
 const SETTINGS_KEY = 'hyakunin:settings'
 export const DEFAULT_SETTINGS = {
   script: 'kanji', speechRate: 1, theme: 'light', selectedIds: null,
-  readingShimo: true, readingRepeat: 2, verticalWriting: false, wideChoices: false,
+  readingShimo: true, readingRepeat: 2, verticalWriting: false, wideChoices: false, audioVoice: 'random',
 }
 
 export function loadSettings() {
@@ -39,6 +39,7 @@ export function loadSettings() {
     if (typeof saved.verticalWriting === 'boolean') next.verticalWriting = saved.verticalWriting
     else if (typeof saved.readingVertical === 'boolean') next.verticalWriting = saved.readingVertical
     if (typeof saved.wideChoices === 'boolean') next.wideChoices = saved.wideChoices
+    if (typeof saved.audioVoice === 'string') next.audioVoice = saved.audioVoice
     return next
   } catch {
     return { ...DEFAULT_SETTINGS }
@@ -62,6 +63,7 @@ export function saveSettings(patch) {
   }
   if (typeof patch?.verticalWriting === 'boolean') next.verticalWriting = patch.verticalWriting
   if (typeof patch?.wideChoices === 'boolean') next.wideChoices = patch.wideChoices
+  if (typeof patch?.audioVoice === 'string') next.audioVoice = patch.audioVoice
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(next))
   } catch {

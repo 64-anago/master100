@@ -16,6 +16,10 @@ const readingParts = (poem, includeShimo, repeatCount) => {
 const readingText = (poem, includeShimo, repeatCount) =>
   readingParts(poem, includeShimo, repeatCount).map(({ text }) => text).join('。')
 
+// 声ごとの音声ファイル。part（kami / shimo）がないときは1ファイルの形式
+const audioClip = (voice, part, id) =>
+  `./audio/${voice.dir ? `${voice.dir}/` : ''}${part ? `${part}/` : ''}${String(id).padStart(3, '0')}.${voice.ext}`
+
 export default function Reading({ settings, onChange, onFinish }) {
   const [deck] = useState(() => {
     const selected = selectedPoems(settings)
@@ -30,31 +34,47 @@ export default function Reading({ settings, onChange, onFinish }) {
   const [shown, setShown] = useState(0)
   const [wrong, setWrong] = useState(null)
   const [notice, setNotice] = useState('')
-  const [meta, setMeta] = useState(null)
+  const [audioVoices, setAudioVoices] = useState(null) // null は読み込み中、[] は音声なし
   const [audioError, setAudioError] = useState('')
   const [player] = useState(() => new Audio())
   const mistakes = useRef([])
   const timer = useRef(null)
   const playbackTimer = useRef(null)
   const playbackId = useRef(0)
+  const voiceRef = useRef(null) // 今の歌で使う声（もう一度読むでも同じ声）
   const current = deck[index]
 
   useEffect(() => {
     let active = true
-    fetch('./audio/meta.json')
-      .then((response) => {
-        if (!response.ok) throw new Error(`Audio metadata request failed: ${response.status}`)
-        return response.json()
+    const load = async () => {
+      // 声の一覧（voices.json）を優先し、なければ以前の1声の形式（meta.json）を使う
+      const list = await fetch('./audio/voices.json').then((r) => (r.ok ? r.json() : null)).then((d) => d?.voices)
+      if (Array.isArray(list)) return list
+      const old = await fetch('./audio/meta.json').then((r) => {
+        if (!r.ok) throw new Error(`Audio metadata request failed: ${r.status}`)
+        return r.json()
       })
-      .then((audioMeta) => {
-        if (!audioMeta?.ext || !audioMeta?.credit) throw new Error('Invalid audio metadata')
-        if (active) setMeta(audioMeta)
-      })
+      if (!old?.ext || !old?.credit) throw new Error('Invalid audio metadata')
+      return [{ dir: '', name: old.credit.replace('VOICEVOX:', ''), credit: old.credit, ext: old.ext, separatePhrases: true }]
+    }
+    load()
+      .then((list) => { if (active) setAudioVoices(list.filter((v) => v.ext && v.credit)) })
       .catch(() => {
-        if (active) setAudioError('VOICEVOX音声の情報を読み込めませんでした。ページを再読み込みしてください。')
+        if (active) {
+          setAudioVoices([])
+          setAudioError('VOICEVOX音声の情報を読み込めませんでした。ページを再読み込みしてください。')
+        }
       })
     return () => { active = false }
   }, [])
+
+  // 「ランダム」なら、読むたびに声を選ぶ。声を指定したら、その声
+  const chooseVoice = () => {
+    const list = audioVoices ?? []
+    if (!list.length) return null
+    const picked = list.find((v) => v.dir === settings.audioVoice)
+    return picked && settings.audioVoice !== 'random' ? picked : list[Math.floor(Math.random() * list.length)]
+  }
 
   const stop = () => {
     playbackId.current++
@@ -76,12 +96,12 @@ export default function Reading({ settings, onChange, onFinish }) {
     return () => clearTimeout(t)
   }, [subtitle, current, shown, settings.speechRate, settings.readingShimo, settings.readingRepeat])
 
-  const speakRecorded = (poem, phrases) => {
+  const speakRecorded = (poem, phrases, voice) => {
     const id = playbackId.current
     let index = 0
     const playNext = () => {
       if (id !== playbackId.current || index >= phrases.length) return
-      player.src = `./audio/${phrases[index].part}/${String(poem.id).padStart(3, '0')}.${meta.ext}`
+      player.src = audioClip(voice, phrases[index].part, poem.id)
       player.defaultPlaybackRate = player.playbackRate = settings.speechRate
       player.onended = () => {
         index++
@@ -107,18 +127,22 @@ export default function Reading({ settings, onChange, onFinish }) {
   const speak = (poem) => {
     stop()
     setNotice('')
+    const voice = voiceRef.current ?? chooseVoice()
+    if (!voice) {
+      setNotice(audioError || (audioVoices === null ? 'VOICEVOX音声を読み込み中です。' : 'VOICEVOX音声がありません。音声データを作成してください。'))
+      return
+    }
+    voiceRef.current = voice
     const phrases = readingParts(poem, settings.readingShimo, settings.readingRepeat)
-    if (meta?.separatePhrases) {
-      speakRecorded(poem, phrases)
-    } else if (meta && settings.readingShimo && settings.readingRepeat === 1) {
-      player.src = `./audio/${String(poem.id).padStart(3, '0')}.${meta.ext}`
+    if (voice.separatePhrases) {
+      speakRecorded(poem, phrases, voice)
+    } else if (settings.readingShimo && settings.readingRepeat === 1) {
+      player.src = audioClip(voice, null, poem.id)
       player.defaultPlaybackRate = player.playbackRate = settings.speechRate
       player.onerror = () => setNotice('VOICEVOX音声を再生できませんでした。ページを再読み込みしてください。')
       player.play().catch((e) => {
         if (e.name !== 'AbortError') setNotice('VOICEVOX音声を再生できませんでした。ページを再読み込みしてください。')
       })
-    } else if (!meta) {
-      setNotice(audioError || 'VOICEVOX音声を読み込み中です。')
     } else {
       setNotice('この設定のVOICEVOX音声がありません。音声データを更新してください。')
     }
@@ -128,6 +152,7 @@ export default function Reading({ settings, onChange, onFinish }) {
     setIndex(i)
     setShown(0)
     setWrong(null)
+    voiceRef.current = chooseVoice()
     if (!subtitle) speak(deck[i].poem)
   }
 
@@ -147,6 +172,12 @@ export default function Reading({ settings, onChange, onFinish }) {
   }
 
   if (!deck.length) return <p>歌が選ばれていません。ホームで歌にチェックを入れてください。</p>
+
+  const selectedVoice = audioVoices?.find((v) => v.dir === settings.audioVoice)
+  const creditText = !audioVoices?.length ? null
+    : selectedVoice && settings.audioVoice !== 'random' ? selectedVoice.credit
+      : audioVoices.length > 1 ? `ランダム（${audioVoices.map((v) => v.credit).join('、')}）`
+        : audioVoices[0].credit
 
   return (
     <>
@@ -172,6 +203,16 @@ export default function Reading({ settings, onChange, onFinish }) {
             <option value="4">3回（合計4回）</option>
           </select>
         </label>
+        {audioVoices?.length > 1 && (
+          <label className="block">
+            声
+            <select className="ml-2 border border-tatami bg-card p-1" value={settings.audioVoice}
+              onChange={(e) => onChange({ audioVoice: e.target.value })}>
+              <option value="random">ランダム</option>
+              {audioVoices.map((v) => <option key={v.dir} value={v.dir}>{v.name}</option>)}
+            </select>
+          </label>
+        )}
         <label className="flex gap-2">
           <input type="checkbox" checked={subtitle}
             onChange={(e) => {
@@ -181,15 +222,13 @@ export default function Reading({ settings, onChange, onFinish }) {
             }} />
           字幕モード（音を出さない）
         </label>
-        {!meta && !audioError && <p className="text-sm">VOICEVOX音声を読み込み中…</p>}
+        {audioVoices === null && !audioError && <p className="text-sm">VOICEVOX音声を読み込み中…</p>}
         {audioError && <p role="alert" className="text-fuchi">{audioError}</p>}
-        {meta && <p className="text-sm">
-          音声: {meta.credit}
-        </p>}
+        {creditText && <p className="text-sm">音声: {creditText}</p>}
         {notice && <p role="alert" className="text-fuchi">{notice}</p>}
       </div>
       {!current ? (
-        <button className="bg-tatami px-6 py-3 text-washi" disabled={!meta}
+        <button className="bg-tatami px-6 py-3 text-washi" disabled={!audioVoices?.length}
           onClick={() => open(0)}>読み上げを始める</button>
       ) : (
         <>

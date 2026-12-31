@@ -1,0 +1,18 @@
+{
+ "voices": [
+  {
+   "dir": "voice-legacy",
+   "name": "四国めたん",
+   "credit": "VOICEVOX:四国めたん",
+   "ext": "m4a",
+   "separatePhrases": true
+  },
+  {
+   "dir": "voice-13",
+   "name": "青山龍星（ノーマル）",
+   "credit": "VOICEVOX:青山龍星",
+   "ext": "m4a",
+   "separatePhrases": true
+  }
+ ]
+}
